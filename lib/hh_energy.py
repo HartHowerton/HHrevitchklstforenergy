@@ -12,7 +12,7 @@ from System.Collections.Generic import List
 FILLED_REGION_NAME = "HH Energy"
 VIEW_NAME = "HH Energy"
 TEMPLATE_NAME = "HH_ENERGY_3D"
-GREEN = (0, 255, 0)
+GREEN = (0, 180, 0)
 TRANSPARENCY = 50
 
 VISIBLE_CATEGORIES = [

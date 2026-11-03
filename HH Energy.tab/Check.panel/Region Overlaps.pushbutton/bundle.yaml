@@ -1,0 +1,4 @@
+title: Region Overlaps
+tooltip: Lists HH Energy filled regions that overlap each other, level by level. Only area plans whose name starts with "HH Energy" are checked; regions that only share an edge are not counted. Click an id in the report to select that region.
+author: Hart Howerton
+context: doc-project
