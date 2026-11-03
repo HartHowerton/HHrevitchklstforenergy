@@ -1,4 +1,5 @@
-"""HH Energy model setup: filled region type, view template and 3D view.
+"""HH Energy model setup: filled region type, view template, 3D view and
+area plans per level.
 
 Every function takes the document, finds its element by name and creates it
 when missing, so running them again only brings settings back to standard.
@@ -12,6 +13,8 @@ from System.Collections.Generic import List
 FILLED_REGION_NAME = "HH Energy"
 VIEW_NAME = "HH Energy"
 TEMPLATE_NAME = "HH_ENERGY_3D"
+AREA_SCHEME_NAME = "HH Energy"
+AREA_PLAN_PREFIX = "HH Energy_"
 GREEN = (0, 180, 0)
 TRANSPARENCY = 50
 
@@ -27,6 +30,12 @@ VISIBLE_CATEGORIES = [
 VIEW_PARAMETERS = [
     ("HH View Group", "Energy Analysis"),
     ("HH View Subgroup", "3D Views"),
+    ("HH View Type", "02-Coordination"),
+]
+
+AREA_PLAN_PARAMETERS = [
+    ("HH View Group", "Energy Analysis"),
+    ("HH View Subgroup", "Floor Plans"),
     ("HH View Type", "02-Coordination"),
 ]
 
@@ -100,8 +109,8 @@ def apply_filled_region_transparency(doc, view):
     return len(regions)
 
 
-def _set_view_parameters(view):
-    for name, value in VIEW_PARAMETERS:
+def _set_view_parameters(view, values=VIEW_PARAMETERS):
+    for name, value in values:
         parameter = view.LookupParameter(name)
         if parameter is not None and not parameter.IsReadOnly:
             parameter.Set(value)
@@ -174,9 +183,56 @@ def ensure_3d_view(doc, template=None):
     return view
 
 
+def ensure_area_scheme(doc):
+    """Return the HH Energy area scheme, copying an existing scheme to make it.
+
+    The Revit API has no call to create an area scheme, so a copy of another
+    scheme (not Gross Building when there is a choice) is renamed.
+    """
+    schemes = list(DB.FilteredElementCollector(doc).OfClass(DB.AreaScheme))
+    scheme = next((s for s in schemes if s.Name == AREA_SCHEME_NAME), None)
+    if scheme is not None:
+        return scheme
+    source = next((s for s in schemes if not s.IsGrossBuildingArea), schemes[0])
+    copied = DB.ElementTransformUtils.CopyElement(doc, source.Id, DB.XYZ.Zero)
+    scheme = doc.GetElement(list(copied)[0])
+    scheme.Name = AREA_SCHEME_NAME
+    return scheme
+
+
+def ensure_area_plans(doc):
+    """Return one HH Energy area plan per level, lowest level first.
+
+    Each is named HH Energy_<level name>, uses the HH Energy area scheme and
+    gets the HH view parameters for floor plans. Area boundary lines are not
+    created.
+    """
+    scheme = ensure_area_scheme(doc)
+    existing = dict(
+        (view.Name, view) for view in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
+        if not view.IsTemplate and view.ViewType == DB.ViewType.AreaPlan
+        and view.AreaScheme is not None and view.AreaScheme.Id == scheme.Id
+    )
+    levels = sorted(DB.FilteredElementCollector(doc).OfClass(DB.Level), key=lambda level: level.Elevation)
+    plans = []
+    for level in levels:
+        name = AREA_PLAN_PREFIX + level.Name
+        plan = existing.get(name)
+        if plan is None:
+            plan = DB.ViewPlan.CreateAreaPlan(doc, scheme.Id, level.Id)
+            plan.Name = name
+        _set_view_parameters(plan, AREA_PLAN_PARAMETERS)
+        plans.append(plan)
+    return plans
+
+
 def setup_all(doc):
     """Create or update all HH Energy elements. Returns them by role."""
     region_type = ensure_filled_region_type(doc)
     template = ensure_view_template(doc)
     view = ensure_3d_view(doc, template)
-    return {"filled_region_type": region_type, "template": template, "view": view}
+    area_plans = ensure_area_plans(doc)
+    return {
+        "filled_region_type": region_type, "template": template, "view": view,
+        "area_plans": area_plans,
+    }

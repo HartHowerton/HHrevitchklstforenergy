@@ -1,4 +1,4 @@
 title: Setup All
-tooltip: Creates or resets the HH Energy filled region type, the HH_ENERGY_3D view template and the HH Energy 3D view, then opens the view.
+tooltip: Creates or resets the HH Energy filled region type, the HH_ENERGY_3D view template, the HH Energy 3D view and the HH Energy_<level> area plans, then opens the 3D view.
 author: Hart Howerton
 context: doc-project
