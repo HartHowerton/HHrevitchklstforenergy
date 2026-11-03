@@ -1,0 +1,4 @@
+title: View Template
+tooltip: Creates or resets the HH_ENERGY_3D view template. It controls only V/G Model and Annotation and shows only walls, windows, roofs, doors, levels and filled regions.
+author: Hart Howerton
+context: doc-project

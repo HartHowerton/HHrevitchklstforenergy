@@ -1,0 +1,4 @@
+title: Setup All
+tooltip: Creates or resets the HH Energy filled region type, the HH_ENERGY_3D view template and the HH Energy 3D view, then opens the view.
+author: Hart Howerton
+context: doc-project

@@ -1,0 +1,4 @@
+title: 3D View
+tooltip: Creates the HH Energy 3D view with the HH_ENERGY_3D template applied (creating the template if needed), then opens it.
+author: Hart Howerton
+context: doc-project

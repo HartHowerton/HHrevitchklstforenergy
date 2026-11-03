@@ -1,0 +1,6 @@
+{
+    "type": "extension",
+    "name": "HHEnergy",
+    "description": "HH Energy model setup: filled region, view template and 3D view for energy geometry.",
+    "author": "Hart Howerton"
+}
