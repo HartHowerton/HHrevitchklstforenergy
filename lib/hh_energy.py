@@ -1,5 +1,5 @@
 """HH Energy model setup: filled region type, view template, 3D view and
-area plans per level.
+zone plans per level.
 
 Every function takes the document, finds its element by name and creates it
 when missing, so running them again only brings settings back to standard.
@@ -13,8 +13,8 @@ from System.Collections.Generic import List
 FILLED_REGION_NAME = "HH Energy"
 VIEW_NAME = "HH Energy"
 TEMPLATE_NAME = "HH_ENERGY_3D"
-AREA_SCHEME_NAME = "HH Energy"
-AREA_PLAN_PREFIX = "HH Energy_"
+# Same names as CFG_CreateViews in Grasshopper, so both find the same views.
+ZONE_PLAN_PREFIX = "HH_ENERGY - "
 GREEN = (0, 180, 0)
 TRANSPARENCY = 50
 
@@ -33,7 +33,7 @@ VIEW_PARAMETERS = [
     ("HH View Type", "02-Coordination"),
 ]
 
-AREA_PLAN_PARAMETERS = [
+ZONE_PLAN_PARAMETERS = [
     ("HH View Group", "Energy Analysis"),
     ("HH View Subgroup", "Floor Plans"),
     ("HH View Type", "02-Coordination"),
@@ -51,7 +51,7 @@ def _id_value(element_id):
 
 
 def _name(element):
-    return DB.Element.Name.GetValue(element)
+    return DB.Element.Name.__get__(element)
 
 
 def _solid_fill_id(doc):
@@ -183,56 +183,83 @@ def ensure_3d_view(doc, template=None):
     return view
 
 
-def ensure_area_scheme(doc):
-    """Return the HH Energy area scheme, copying an existing scheme to make it.
+def _floor_plan_family_type_id(doc):
+    for view_type in DB.FilteredElementCollector(doc).OfClass(DB.ViewFamilyType):
+        if view_type.ViewFamily == DB.ViewFamily.FloorPlan:
+            return view_type.Id
+    raise LookupError("No floor plan view type in this model.")
 
-    The Revit API has no call to create an area scheme, so a copy of another
-    scheme (not Gross Building when there is a choice) is renamed.
+
+def all_zone_plans(doc):
+    """Every HH_ENERGY - <level> floor plan, lowest level first. The name
+    must match its level exactly, so a duplicate such as "... Copy 1"
+    doesn't count its zones twice."""
+    plans = [
+        view for view in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
+        if not view.IsTemplate and view.ViewType == DB.ViewType.FloorPlan
+        and view.GenLevel is not None and view.Name == ZONE_PLAN_PREFIX + view.GenLevel.Name
+    ]
+    return sorted(plans, key=lambda view: (view.GenLevel.ProjectElevation, view.Name))
+
+
+def zone_plans(doc, level_names=None):
+    """Return the zone plans of the chosen levels (all of them when none
+    were ever chosen), lowest level first.
+
+    This order sets the {view;zone} paths written for Grasshopper, whose
+    views come from the same chosen levels, so every caller that reads zones
+    must get its views from here. Plans of levels taken off the list stay in
+    the model but are skipped.
     """
-    schemes = list(DB.FilteredElementCollector(doc).OfClass(DB.AreaScheme))
-    scheme = next((s for s in schemes if s.Name == AREA_SCHEME_NAME), None)
-    if scheme is not None:
-        return scheme
-    source = next((s for s in schemes if not s.IsGrossBuildingArea), schemes[0])
-    copied = DB.ElementTransformUtils.CopyElement(doc, source.Id, DB.XYZ.Zero)
-    scheme = doc.GetElement(list(copied)[0])
-    scheme.Name = AREA_SCHEME_NAME
-    return scheme
+    plans = all_zone_plans(doc)
+    if level_names is None:
+        return plans
+    chosen = set(level_names)
+    return [view for view in plans if view.GenLevel.Name in chosen]
 
 
-def ensure_area_plans(doc):
-    """Return one HH Energy area plan per level, lowest level first.
+def levels_by_elevation(doc):
+    return sorted(DB.FilteredElementCollector(doc).OfClass(DB.Level),
+                  key=lambda level: level.ProjectElevation)
 
-    Each is named HH Energy_<level name>, uses the HH Energy area scheme and
-    gets the HH view parameters for floor plans. Area boundary lines are not
-    created.
+
+def ensure_zone_plans(doc, levels=None):
+    """Return one HH_ENERGY - <level> floor plan per level (every level when
+    none are given), lowest level first.
+
+    Uses the same names as CFG_CreateViews in Grasshopper, so views made by
+    either are reused, and gives them the HH view parameters for floor plans.
     """
-    scheme = ensure_area_scheme(doc)
     existing = dict(
         (view.Name, view) for view in DB.FilteredElementCollector(doc).OfClass(DB.ViewPlan)
-        if not view.IsTemplate and view.ViewType == DB.ViewType.AreaPlan
-        and view.AreaScheme is not None and view.AreaScheme.Id == scheme.Id
+        if not view.IsTemplate and view.ViewType == DB.ViewType.FloorPlan
     )
-    levels = sorted(DB.FilteredElementCollector(doc).OfClass(DB.Level), key=lambda level: level.Elevation)
+    if levels is None:
+        levels = DB.FilteredElementCollector(doc).OfClass(DB.Level)
+    levels = sorted(levels, key=lambda level: level.ProjectElevation)
+    family_type_id = None
     plans = []
     for level in levels:
-        name = AREA_PLAN_PREFIX + level.Name
+        name = ZONE_PLAN_PREFIX + level.Name
         plan = existing.get(name)
         if plan is None:
-            plan = DB.ViewPlan.CreateAreaPlan(doc, scheme.Id, level.Id)
+            if family_type_id is None:
+                family_type_id = _floor_plan_family_type_id(doc)
+            plan = DB.ViewPlan.Create(doc, family_type_id, level.Id)
             plan.Name = name
-        _set_view_parameters(plan, AREA_PLAN_PARAMETERS)
+        _set_view_parameters(plan, ZONE_PLAN_PARAMETERS)
         plans.append(plan)
     return plans
 
 
-def setup_all(doc):
-    """Create or update all HH Energy elements. Returns them by role."""
+def setup_all(doc, levels=None):
+    """Create or update all HH Energy elements, with zone plans for levels.
+    Returns them by role."""
     region_type = ensure_filled_region_type(doc)
     template = ensure_view_template(doc)
     view = ensure_3d_view(doc, template)
-    area_plans = ensure_area_plans(doc)
+    plans = ensure_zone_plans(doc, levels)
     return {
         "filled_region_type": region_type, "template": template, "view": view,
-        "area_plans": area_plans,
+        "zone_plans": plans,
     }

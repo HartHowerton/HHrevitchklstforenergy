@@ -1,0 +1,4 @@
+title: Overlaps and Gaps
+tooltip: Checks the zones in the HH_ENERGY - <level> zone plans for overlaps (including a zone drawn inside another) and gaps (edges running parallel less than 1 ft apart), level by level. Circles each one in the zone plan, red for an overlap and orange for a gap, and lists them with how to fix them. Click an id in the report to zoom to it. Running it again replaces the old markers.
+author: Hart Howerton
+context: doc-project
