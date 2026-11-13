@@ -23,8 +23,9 @@ class BusyWindow(object):
         with BusyWindow("HH Energy", "Updating zones...", progress):
             gh_doc.NewSolution(False)
 
-    progress, if given, returns (done, total) and is shown as a filling bar
-    with a count; without it the bar just runs back and forth."""
+    progress, if given, returns (done, total) or (done, total, label) and is
+    shown as a filling bar with a count, and the label (what is running now)
+    under the message; without it the bar just runs back and forth."""
 
     def __init__(self, title, message, progress=None):
         self.title = title
@@ -77,13 +78,16 @@ class BusyWindow(object):
         panel.Margin = Thickness(16)
         message = TextBlock()
         message.Text = self.message
+        running = TextBlock()
+        running.Margin = Thickness(0, 6, 0, 0)
+        running.Opacity = 0.85
         bar = ProgressBar()
         bar.Height = 14
         bar.Margin = Thickness(0, 10, 0, 6)
         bar.IsIndeterminate = True
         status = TextBlock()
         status.Opacity = 0.7
-        for child in (message, bar, status):
+        for child in (message, running, bar, status):
             panel.Children.Add(child)
         window.Content = panel
 
@@ -94,7 +98,10 @@ class BusyWindow(object):
             text = "Elapsed {:.0f} s".format(clock.Elapsed.TotalSeconds)
             if progress is not None:
                 try:
-                    done, total = progress()
+                    values = tuple(progress())
+                    done, total = values[0], values[1]
+                    label = values[2] if len(values) > 2 else None
+                    running.Text = "Running: {}".format(label) if label else ""
                     if total:
                         bar.IsIndeterminate = False
                         bar.Maximum = total

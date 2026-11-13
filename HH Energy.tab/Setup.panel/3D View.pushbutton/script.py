@@ -1,18 +1,23 @@
-"""Creates the HH Energy 3D view with the HH_ENERGY_3D template applied (creating the template if needed), then opens it."""
-from pyrevit import revit, forms
+"""Creates or updates the HH Energy 3D view (at coarse detail) and opens it. It shows the building, with the apertures list in cyan and the shades list in orange: what is coloured is what Load Geometry sends to Grasshopper. The lists start from exterior windows, glazed doors and curtain walls, and from roofs, and keep your edits after that. Shift-click to fill both lists again from those rules."""
+from pyrevit import revit, forms, script
 import hh_energy
 
 doc = revit.doc
+reset = __shiftclick__  # noqa: F821 (set by pyRevit)
+if reset and not forms.alert(
+        "Fill {} and {} again from the starting rules? Everything added or removed by "
+        "hand is lost.".format(hh_energy.APERTURE_SET, hh_energy.SHADE_SET),
+        yes=True, no=True):
+    script.exit()
+
 try:
     with revit.Transaction("HH Energy: 3D View"):
-        view = hh_energy.ensure_3d_view(doc)
+        views = hh_energy.ensure_3d_views(doc, reset=reset)
 except Exception as error:
     forms.alert("HH Energy 3D view failed, nothing was changed.\n\n{}".format(error), exitscript=True)
 
-revit.uidoc.ActiveView = view
-missing = hh_energy.missing_view_parameters(view)
-note = ""
+revit.uidoc.ActiveView = views["model"]
+missing = hh_energy.missing_view_parameters(views["model"])
 if missing:
-    note = "\n\nNot set, this model has no view parameter named: {}".format(", ".join(missing))
-if missing:
-    forms.alert("3D view '{}' is ready.".format(hh_energy.VIEW_NAME) + note)
+    forms.alert("3D view is ready.\n\nNot set, this model has no view parameter named: {}".format(
+        ", ".join(missing)))

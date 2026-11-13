@@ -1,4 +1,4 @@
 title: 3D View
-tooltip: Creates the HH Energy 3D view with the HH_ENERGY_3D template applied (creating the template if needed), then opens it.
+tooltip: "Creates or updates the HH Energy 3D view (at coarse detail) and opens it. It shows the building, with the apertures list in cyan and the shades list in orange: what is coloured is what Load Geometry sends to Grasshopper. The lists start from exterior windows, glazed doors and curtain walls, and from roofs, and keep your edits after that. Shift-click to fill both lists again from those rules."
 author: Hart Howerton
 context: doc-project

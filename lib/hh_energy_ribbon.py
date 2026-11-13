@@ -6,7 +6,7 @@ from Autodesk.Revit.UI import RevitCommandId
 
 TAB = "HH Energy"
 # Button titles (bundle.yaml) that only work with Rhino.Inside running.
-NEEDS_RHINO = ["Zone Heights", "Export"]
+NEEDS_RHINO = ["Load Geometry", "Zone Heights", "Export"]
 RHINO_INSIDE_TAB = "Rhino.Inside"
 
 

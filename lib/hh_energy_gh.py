@@ -196,8 +196,15 @@ def expire_and_solve(gh, gh_doc, components, message="Updating Grasshopper geome
             component.ExpireSolution(False)
         to_solve = _queued(gh, gh_doc)
 
+        busy_phases = (gh.Kernel.GH_SolutionPhase.Computing, gh.Kernel.GH_SolutionPhase.Collected)
+
         def progress():
-            return sum(1 for obj in to_solve if obj.Phase != blank), len(to_solve)
+            done = sum(1 for obj in to_solve if obj.Phase != blank)
+            # The component being computed now, so a long script doesn't look
+            # like a hang.
+            running = next((obj for obj in to_solve if obj.Phase in busy_phases), None)
+            label = (running.NickName or running.Name) if running is not None else None
+            return done, len(to_solve), label
 
         if message is None:
             gh_doc.NewSolution(False)

@@ -1,4 +1,4 @@
 title: Zone Plans
-tooltip: Asks for the save folder and the levels that get zones, then creates an HH_ENERGY - <level> floor plan for each of those levels. Existing plans are kept and their parameters reset. The folder and levels are saved in the model for the other buttons and Grasshopper.
+tooltip: "Asks for the save folder and the levels that get zones, creates an HH_ENERGY - <level> floor plan for each of those levels that does not have one yet, then opens them all. Existing plans are kept and their parameters reset. The folder and levels are saved in the model for the other buttons and Grasshopper."
 author: Hart Howerton
 context: doc-project

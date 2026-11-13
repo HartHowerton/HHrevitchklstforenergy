@@ -1,4 +1,4 @@
-"""Starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
+"""Starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
 # The engine stays alive so the Idling handler below can finish the job
 # once Rhino.Inside, started by a posted command, is up.
 __persistentengine__ = True

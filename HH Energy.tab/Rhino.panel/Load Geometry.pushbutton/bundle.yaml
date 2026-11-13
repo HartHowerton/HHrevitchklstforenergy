@@ -1,0 +1,4 @@
+title: Load Geometry
+tooltip: "Sends the apertures and shades lists to Grasshopper. Recomputes CFG_SelectionSets, which reads them, and everything downstream of it. Run it after Add Aperture, Add Shade or Remove. Needs Start first."
+author: Hart Howerton
+context: doc-project
