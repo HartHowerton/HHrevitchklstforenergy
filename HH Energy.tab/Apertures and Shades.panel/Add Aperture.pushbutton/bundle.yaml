@@ -1,0 +1,4 @@
+title: Add Aperture
+tooltip: "Adds the selected elements to the apertures list: they show in cyan in the HH Energy view and go to Grasshopper as apertures, and leave the shades list. A click on any part of a curtain wall counts as the whole wall; shift-click to add only the picked panels."
+author: Hart Howerton
+context: doc-project

@@ -1,0 +1,4 @@
+title: Clear Markers
+tooltip: Removes the overlap and gap markers drawn by Overlaps and Gaps from the zone plans (and coloured zone outlines left by earlier versions). Other overrides on the zones, such as their transparency, are kept.
+author: Hart Howerton
+context: doc-project

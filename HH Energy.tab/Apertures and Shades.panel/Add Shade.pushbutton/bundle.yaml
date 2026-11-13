@@ -1,0 +1,4 @@
+title: Add Shade
+tooltip: "Adds the selected elements to the shades list: they show in orange in the HH Energy view and go to Grasshopper as shades, and leave the apertures list. A click on any part of a curtain wall counts as the whole wall; shift-click to add only the picked panels."
+author: Hart Howerton
+context: doc-project

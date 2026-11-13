@@ -1,4 +1,4 @@
-"""Creates or resets the HH_ENERGY_3D view template. It controls only V/G Model and Annotation and shows only walls, windows, roofs, doors, levels and filled regions."""
+"""Creates or resets the HH_ENERGY_3D view template for the HH Energy 3D view. It controls only V/G Model and Annotation and the HH view parameters."""
 from pyrevit import revit, forms
 import hh_energy
 

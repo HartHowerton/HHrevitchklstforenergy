@@ -1,0 +1,4 @@
+title: Export
+tooltip: "Exports the energy geometry: runs CFG_Export in the Grasshopper definition once, with the building silhouette taken from the zones, and writes <model>_geometry_export.json to the save folder. Needs Start first. Shift-click for the full export summary."
+author: Hart Howerton
+context: doc-project
