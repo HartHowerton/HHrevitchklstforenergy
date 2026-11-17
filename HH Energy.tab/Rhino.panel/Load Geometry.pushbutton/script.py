@@ -9,7 +9,7 @@ doc = revit.doc
 missing = [name for name in (hh_energy.APERTURE_SET, hh_energy.SHADE_SET)
            if hh_energy.find_selection_set(doc, name) is None]
 if missing:
-    forms.alert("This model has no {} list yet. Run 3D Views on the Setup panel first.".format(
+    forms.alert("This model has no {} list yet. Run Setup All first.".format(
         " or ".join(missing)), exitscript=True)
 
 gh = hh_energy_gh.grasshopper()

@@ -363,7 +363,7 @@ detail = __shiftclick__  # noqa: F821 (set by pyRevit)
 
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))
 if not views:
-    forms.alert("No '{}<level>' zone plans in this model. Run Zone Plans first, then draw "
+    forms.alert("No '{}<level>' zone plans in this model. Run Setup All first, then draw "
                 "the zones as filled regions.".format(hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
 
 gh = hh_energy_gh.grasshopper()

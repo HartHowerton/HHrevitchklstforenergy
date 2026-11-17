@@ -1,4 +1,4 @@
-"""Zone setup shared by the Setup All and Zone Plans buttons: pick the save
+"""Zone setup shared by the Setup All and Switch Levels buttons: pick the save
 folder first, then the levels that get zones (the pyRevit version of
 Grasshopper's MASS_ZoneWriter level picker).
 

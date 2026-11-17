@@ -1,6 +1,4 @@
 """Exports the energy geometry: runs CFG_Export in the Grasshopper definition once, with the building silhouette taken from the zones, and writes <model>_geometry_export.json to the save folder. Needs Start first. Shift-click for the full export summary."""
-import os
-
 from pyrevit import revit, forms, script
 import hh_energy
 import hh_energy_export
@@ -38,25 +36,16 @@ try:
 except Exception as error:
     forms.alert("Export didn't run:\n\n{}".format(error), exitscript=True)
 
-if not result.ok:
-    message = result.status or "CFG_Export gave no status."
-    if message.startswith("Set _run"):
-        message = ("CFG_Export didn't see _run switch on. Check that its _run input is "
-                   "unwired or wired to a Boolean Toggle (not a Button).")
-    forms.alert("Export failed:\n\n{}".format(message), exitscript=True)
-
-# CFG_Export's status: the path, then counts and any face-count warning.
-lines = result.status.splitlines()
-summary = "\n".join(line.strip() for line in lines[1:] if line.strip())
+# No popup after the export: CFG_Export's status is what it printed, and
+# reading success from it proved unreliable. Shift-click prints the raw
+# status and notes instead.
 if detail:
     output = script.get_output()
     output.set_title("HH Energy: Export")
     output.print_md("# Export")
-    output.print_md("Saved to `{}`".format(result.path))
-    output.print_code(summary)
+    if result.path:
+        output.print_md("Saved to `{}`".format(result.path))
+    output.print_code(result.status or "CFG_Export gave no status.")
     output.print_md(result.silhouette_note)
     for warning in warnings:
         output.print_md("**Note:** {}".format(warning))
-else:
-    forms.alert("Exported {}\n\n{}\n\n{}".format(
-        os.path.basename(result.path or ""), summary, result.silhouette_note))

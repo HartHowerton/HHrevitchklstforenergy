@@ -43,7 +43,7 @@ def toggle_picked_only():
     doc = revit.doc
     view = hh_energy.find_3d_view(doc, hh_energy.VIEW_NAME)
     if view is None:
-        forms.alert("There is no {} view yet. Run 3D Views on the Setup panel first.".format(
+        forms.alert("There is no {} view yet. Run Setup All first.".format(
             hh_energy.VIEW_NAME), exitscript=True)
     if revit.active_view.Id != view.Id:
         revit.uidoc.ActiveView = view
