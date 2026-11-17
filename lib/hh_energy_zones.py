@@ -74,7 +74,7 @@ def resolve_project_folder(doc, stored_folder=None):
 
     return None, None, (
         "The model has no local path (likely a cloud model) and no save folder "
-        "is set. Pick one with the Zone Plans button.")
+        "is set. Pick one with Setup All or Switch Levels.")
 
 
 def save_path(folder, base_name):

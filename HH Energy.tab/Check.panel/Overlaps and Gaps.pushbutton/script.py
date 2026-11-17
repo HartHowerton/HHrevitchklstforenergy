@@ -8,7 +8,7 @@ import hh_energy_zones as zones_lib
 doc = revit.doc
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))
 if not views:
-    forms.alert("No '{}<level>' zone plans in this model. Run Zone Plans first.".format(
+    forms.alert("No '{}<level>' zone plans in this model. Run Setup All first.".format(
         hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
 
 # Feet throughout (conversion 1): names come out exactly as Zone Heights

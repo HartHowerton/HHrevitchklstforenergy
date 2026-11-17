@@ -1,4 +1,0 @@
-title: Snap Zones
-tooltip: Snaps zone edges that are meant to be one wall onto a single line, so near-miss overlaps and gaps between neighbouring zones close up. Shows every proposed change for review first; edges move whole and corners slide along their neighbours, so angled walls keep their angles. Zones that would change too much are listed for fixing by hand. Applied as one undo step, then Overlaps and Gaps runs again.
-author: Hart Howerton
-context: doc-project

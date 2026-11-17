@@ -66,19 +66,38 @@ def _area(rg, curve):
     return amp.Area if amp else 0.0
 
 
+EXPORTED_PREFIX = "Exported to:"
+
+
 class ExportResult(object):
+    """CFG_Export's status. The out output carries everything the script
+    printed, so warnings can come before the "Exported to:" line that marks
+    a successful export; that line is found wherever it is."""
+
     def __init__(self, status, silhouette_note):
         self.status = status or ""
         self.silhouette_note = silhouette_note
+        self._lines = [line.strip() for line in self.status.splitlines()]
+        self._at = next((k for k, line in enumerate(self._lines)
+                         if line.startswith(EXPORTED_PREFIX)), None)
 
     @property
     def ok(self):
-        return self.status.startswith("Exported to:")
+        return self._at is not None
 
     @property
     def path(self):
-        first = self.status.splitlines()[0] if self.status else ""
-        return first[len("Exported to:"):].strip() if self.ok else None
+        return self._lines[self._at][len(EXPORTED_PREFIX):].strip() if self.ok else None
+
+    @property
+    def summary(self):
+        """The counts after the "Exported to:" line."""
+        return "\n".join(line for line in self._lines[self._at + 1:] if line) if self.ok else ""
+
+    @property
+    def notes(self):
+        """Anything CFG_Export printed before the "Exported to:" line."""
+        return [line for line in self._lines[:self._at] if line] if self.ok else []
 
 
 def _set_run(gh, param, value):

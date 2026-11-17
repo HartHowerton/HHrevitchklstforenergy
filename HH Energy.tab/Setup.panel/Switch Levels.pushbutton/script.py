@@ -1,4 +1,4 @@
-"""Asks for the save folder and the levels that get zones, creates an HH_ENERGY - <level> floor plan for each of those levels that doesn't have one yet, then opens them all. Existing plans are kept and their parameters reset. The folder and levels are saved in the model for the other buttons and Grasshopper."""
+"""Switch Levels: changes which levels the project's zones are on without running Setup All again. Asks for the save folder and the levels that get zones, creates an HH_ENERGY - <level> floor plan for each of those levels that doesn't have one yet, then opens them all. Existing plans are kept and their parameters reset. The folder and levels are saved in the model for the other buttons and Grasshopper."""
 from pyrevit import revit, forms, script
 import hh_energy
 import hh_energy_settings
@@ -7,17 +7,17 @@ import hh_energy_setup
 doc = revit.doc
 
 ok_text = "Open zone plans" if hh_energy_settings.zone_levels(doc) else "Create zone plans"
-choice = hh_energy_setup.choose(doc, "Zone plans", ok_text)
+choice = hh_energy_setup.choose(doc, "Switch levels", ok_text)
 if choice is None:
     script.exit()
 folder, levels = choice
 
 try:
-    with revit.Transaction("HH Energy: Zone Plans"):
+    with revit.Transaction("HH Energy: Switch Levels"):
         hh_energy_setup.store_choices(doc, folder, levels)
         plans = hh_energy.ensure_zone_plans(doc, levels)
 except Exception as error:
-    forms.alert("HH Energy zone plans failed, nothing was changed.\n\n{}".format(error), exitscript=True)
+    forms.alert("HH Energy Switch Levels failed, nothing was changed.\n\n{}".format(error), exitscript=True)
 
 # Open every plan as a tab, ending on the lowest level.
 for plan in reversed(plans):
