@@ -1,4 +1,4 @@
-"""Asks for the save folder and the levels that get zones, then creates or resets the HH Energy filled region type, the HH_ENERGY_3D view template, the HH Energy 3D view with the apertures and shades lists, and the HH_ENERGY - <level> zone plans for those levels, and opens the 3D view."""
+"""Asks for the save folder and the levels that get zones, then creates or resets the HH Energy filled region type, the HH_ENERGY_3D view template, the HH Energy 3D view with the apertures and shades lists, and the HH_ENERGY - <level> zone plans for those levels, and opens the zone plans and the 3D view."""
 from pyrevit import revit, forms, script
 import hh_energy
 import hh_energy_setup
@@ -20,6 +20,9 @@ notes = []
 missing = hh_energy.missing_view_parameters(made["views"]["model"])
 if missing:
     notes.append("Not set, this model has no view parameter named: {}".format(", ".join(missing)))
+# Open every zone plan as a tab, then end on the 3D view.
+for plan in reversed(made["zone_plans"]):
+    revit.uidoc.ActiveView = plan
 revit.uidoc.ActiveView = made["views"]["model"]
 forms.alert(
     "HH Energy is set up:\n\n"
