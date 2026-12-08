@@ -32,6 +32,9 @@ if problems:
                 "which zones.".format(len(problems)), exitscript=True)
 
 try:
+    # The Rhino layers CFG_Export reads must be this model's: rebuild them
+    # first if Grasshopper was last on another model.
+    hh_energy_gh.follow_model(gh, doc)
     result = hh_energy_export.run(gh, zones)
 except Exception as error:
     forms.alert("Export didn't run:\n\n{}".format(error), exitscript=True)

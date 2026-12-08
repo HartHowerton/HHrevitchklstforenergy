@@ -273,10 +273,19 @@ def ensure_3d_view(doc, template=None):
 
 
 # ---- starting rules for the lists ----
+# The rules look only at what the HH Energy view draws (its design option,
+# hidden elements and categories), so a list never starts with something
+# nobody can see there - another design option's roof, say. CFG_SelectionSets
+# sends only what the view draws as well.
 
-def _elements(doc, category):
-    return (DB.FilteredElementCollector(doc).OfCategory(category)
-            .WhereElementIsNotElementType())
+def _collector(doc, view):
+    if view is None:
+        return DB.FilteredElementCollector(doc)
+    return DB.FilteredElementCollector(doc, view.Id)
+
+
+def _elements(doc, category, view=None):
+    return _collector(doc, view).OfCategory(category).WhereElementIsNotElementType()
 
 
 def _exterior_type(doc, wall):
@@ -336,22 +345,23 @@ def _curtain_panel_ids(doc, grid):
     return ids
 
 
-def aperture_rule_ids(doc):
+def aperture_rule_ids(doc, view=None):
     """Ids the apertures list starts with: windows and glazed doors in
     exterior or foundation walls (or roofs), and the panels of exterior or
-    foundation curtain walls and of curtain systems."""
+    foundation curtain walls and of curtain systems. Only what view draws,
+    when given."""
     ids = []
-    for element in _elements(doc, DB.BuiltInCategory.OST_Windows):
+    for element in _elements(doc, DB.BuiltInCategory.OST_Windows, view):
         if _in_exterior_host(doc, element):
             ids.append(element.Id)
-    for element in _elements(doc, DB.BuiltInCategory.OST_Doors):
+    for element in _elements(doc, DB.BuiltInCategory.OST_Doors, view):
         if _in_exterior_host(doc, element) and _is_glazed(doc, element):
             ids.append(element.Id)
-    for wall in DB.FilteredElementCollector(doc).OfClass(DB.Wall):
+    for wall in _collector(doc, view).OfClass(DB.Wall):
         grids = _curtain_grids(wall)
         if grids and _exterior_type(doc, wall):
             ids.extend(_curtain_panel_ids(doc, grids[0]))
-    for system in DB.FilteredElementCollector(doc).OfClass(DB.CurtainSystem):
+    for system in _collector(doc, view).OfClass(DB.CurtainSystem):
         for grid in _curtain_grids(system):
             ids.extend(_curtain_panel_ids(doc, grid))
     return ids
@@ -360,14 +370,14 @@ def aperture_rule_ids(doc):
 ROOF_PARTS = ("OST_Roofs", "OST_Fascia", "OST_Gutter", "OST_RoofSoffit")
 
 
-def shade_rule_ids(doc):
+def shade_rule_ids(doc, view=None):
     """Ids the shades list starts with: every roof, fascia, gutter and
-    soffit."""
+    soffit (that view draws, when given)."""
     ids = []
     for name in ROOF_PARTS:
         member = getattr(DB.BuiltInCategory, name, None)
         if member is not None:
-            ids.extend(e.Id for e in _elements(doc, member))
+            ids.extend(e.Id for e in _elements(doc, member, view))
     return ids
 
 
@@ -388,18 +398,20 @@ def ensure_3d_views(doc, reset=False):
     and fills them from the starting rules when they are new, or when reset
     is True; otherwise they are kept as edited. Then the template and the
     view, with the lists painted in it."""
+    # The view first, so the rules can look at what it draws.
+    template = ensure_view_template(doc)
+    view = ensure_3d_view(doc, template)
+    doc.Regenerate()
     for set_name in (APERTURE_SET, SHADE_SET):
         selection, new = ensure_selection_set(doc, set_name)
         if new or reset:
-            _set_ids(selection, RULES[set_name](doc))
+            _set_ids(selection, RULES[set_name](doc, view))
     if reset:
         # A roof can't stay in both lists; the rules keep them apart anyway.
         shades = set(_id_value(i) for i in list_ids(doc, SHADE_SET))
         apertures = find_selection_set(doc, APERTURE_SET)
         _set_ids(apertures, [i for i in apertures.GetElementIds()
                              if _id_value(i) not in shades])
-    template = ensure_view_template(doc)
-    view = ensure_3d_view(doc, template)
     paint_lists(doc, view)
     return {"model": view}
 

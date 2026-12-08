@@ -174,6 +174,86 @@ def input_value(component, name):
     return None
 
 
+# ── Which Revit model the definition works on ─────────────────────
+# The definition's Revit document comes from CFG_Document, not Rhino.Inside's
+# Active Document: every button tells it which model was clicked, so with
+# several models open the scripts read the same model the button did. Its
+# `target` input holds the model's title (a plain string, safe to save in
+# the .gh). The HH_ENERGY layers in Rhino are shared by every model, so when
+# the model changes everything downstream of CFG_Document is recomputed,
+# which rebakes them. When the definition is already on the clicked model
+# nothing extra runs, so hand edits to the layers survive.
+
+DOCUMENT_NICKNAME = "CFG_Document"
+TARGET_INPUT = "target"
+# Kept for the Revit session (pyRevit reloads this module on every click):
+# which model each CFG_Document last rebuilt for, and in which Rhino document.
+_SYNC_PREFIX = "HHEnergy.definition_model."
+
+
+def model_key(doc):
+    """What CFG_Document matches open models by. Revit won't open two
+    models with the same title."""
+    return doc.Title
+
+
+def _component_input(component, name):
+    for param in component.Params.Input:
+        if param.Name == name or param.NickName == name:
+            return param
+    return None
+
+
+def _persistent_text(param):
+    try:
+        values = [getattr(goo, "Value", goo) for goo in param.PersistentData.AllData(True)]
+    except Exception:
+        return None
+    return str(values[0]) if values else None
+
+
+def _sync_slot(component):
+    # A reopened .gh makes new component objects, so it never matches.
+    return _SYNC_PREFIX + str(component.GetHashCode())
+
+
+def _sync_state(key):
+    # A new Rhino document (Rhino.Inside restarted) has empty layers.
+    rhino_doc = _rhino_doc()[1]
+    return "{}|{}".format(rhino_doc.RuntimeSerialNumber if rhino_doc is not None else 0, key)
+
+
+def follow_model(gh, doc, message="Updating Grasshopper geometry..."):
+    """Point the definition at doc and, unless it is already there, recompute
+    everything that depends on the model (rebaking the HH_ENERGY layers).
+    Call before a button's own solve. A definition without CFG_Document is
+    left as it is. Returns True if it recomputed."""
+    from System import Array
+    key = model_key(doc)
+    state = _sync_state(key)
+    stale = []
+    for gh_doc, component in find_components(gh, DOCUMENT_NICKNAME):
+        param = _component_input(component, TARGET_INPUT)
+        if param is None:
+            continue
+        if _persistent_text(param) != key:
+            try:
+                param.PersistentData.Clear()
+            except Exception:
+                pass
+            param.SetPersistentData(Array[object]([key]))
+            stale.append((gh_doc, component))
+        elif AppDomain.CurrentDomain.GetData(_sync_slot(component)) != state:
+            stale.append((gh_doc, component))
+    if not stale:
+        return False
+    for gh_doc in set(d for d, c in stale):
+        expire_and_solve(gh, gh_doc, [c for d, c in stale if d is gh_doc], message)
+    for gh_doc, component in stale:
+        AppDomain.CurrentDomain.SetData(_sync_slot(component), state)
+    return True
+
+
 def _queued(gh, gh_doc):
     blank = gh.Kernel.GH_SolutionPhase.Blank
     return [obj for obj in gh_doc.Objects

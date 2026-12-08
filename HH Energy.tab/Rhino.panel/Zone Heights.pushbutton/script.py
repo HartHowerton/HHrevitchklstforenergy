@@ -435,6 +435,9 @@ except Exception as error:
         save_path, error), exitscript=True)
 
 try:
+    # On a model switch this already recomputes the reader with the heights
+    # just saved; the solve below is then a quick repeat.
+    hh_energy_gh.follow_model(gh, doc, "Updating zone geometry...")
     hh_energy_gh.expire_and_solve(gh, gh_doc, [reader], "Updating zone geometry...")
 except Exception as error:
     forms.alert("Saved the zone heights, but Grasshopper could not update:\n\n{}".format(error),
