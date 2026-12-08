@@ -23,6 +23,7 @@ if not found:
                 "Start to open the definition.".format(READER_NICKNAME), exitscript=True)
 
 try:
+    hh_energy_gh.follow_model(gh, doc)
     for gh_doc in set(gh_doc for gh_doc, component in found):
         hh_energy_gh.expire_and_solve(
             gh, gh_doc, [component for d, component in found if d is gh_doc],
