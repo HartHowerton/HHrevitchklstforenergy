@@ -100,6 +100,18 @@ class ExportResult(object):
         return [line for line in self._lines[:self._at] if line] if self.ok else []
 
 
+def _clear_persistent(param):
+    """Empty a parameter's stored (internalised) values. SetPersistentData
+    alone isn't enough here: an outline left stored on _silhouette, e.g. by
+    saving the .gh after an export, was exported along with the next
+    building's outlines."""
+    data = getattr(param, "PersistentData", None)
+    if data is not None:
+        data.Clear()
+    elif hasattr(param, "ClearPersistentData"):
+        param.ClearPersistentData()
+
+
 def _set_run(gh, param, value):
     """Set _run, through a Boolean Toggle wired to it or directly when it's
     unwired. Returns the object to expire, or raises when it can't."""
@@ -133,8 +145,13 @@ def run(gh, zones):
         note = "Used the silhouette wired into CFG_Export in Grasshopper."
     else:
         outlines = footprint_curves(zones)
-        silhouette_param.SetPersistentData(Array[object](outlines))
+        # Clear first (even with no outlines), so only this export's zones
+        # are ever sent.
+        _clear_persistent(silhouette_param)
+        if outlines:
+            silhouette_param.SetPersistentData(Array[object](outlines))
         note = "Silhouette: {} building outline(s) from the zones.".format(len(outlines))
+    plugin_silhouette = silhouette_param is not None and silhouette_param.SourceCount == 0
 
     switch = _set_run(gh, run_param, True)
     try:
@@ -144,5 +161,9 @@ def run(gh, zones):
         # Off again, and recompute just CFG_Export, so a later solve can't
         # export again with a stale True.
         switch = _set_run(gh, run_param, False)
+        # Don't leave this building's outline stored on _silhouette, where
+        # saving the .gh would carry it into the next project's export.
+        if plugin_silhouette:
+            _clear_persistent(silhouette_param)
         hh_energy_gh.expire_and_solve(gh, gh_doc, [switch], None)
     return ExportResult(str(status[0]) if status else "", note)
