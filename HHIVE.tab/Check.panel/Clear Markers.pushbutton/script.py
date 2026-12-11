@@ -6,7 +6,7 @@ import hh_energy_overlaps as overlaps
 
 doc = revit.doc
 try:
-    with revit.Transaction("HH Energy: Clear Markers"):
+    with revit.Transaction("HHIVE: Clear Markers"):
         count = overlaps.clear_markers(doc, hh_energy.all_zone_plans(doc))
 except Exception as error:
     msg.error("Couldn't clear the markers", "Nothing was changed.", details=error, exit=True)

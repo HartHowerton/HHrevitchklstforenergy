@@ -5,7 +5,7 @@ import hh_energy_message as msg
 
 doc = revit.doc
 try:
-    with revit.Transaction("HH Energy: View Template"):
+    with revit.Transaction("HHIVE: View Template"):
         template = hh_energy.ensure_view_template(doc)
 except Exception as error:
     msg.error("The view template couldn't be set up", "Nothing was changed.", details=error,

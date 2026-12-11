@@ -289,7 +289,7 @@ def expire_and_solve(gh, gh_doc, components, message="Updating Grasshopper geome
         if message is None:
             gh_doc.NewSolution(False)
         else:
-            with hh_energy_busy.BusyWindow("HH Energy", message, progress):
+            with hh_energy_busy.BusyWindow("HHIVE", message, progress):
                 gh_doc.NewSolution(False)
     finally:
         gh_doc.Enabled = was_enabled

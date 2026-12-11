@@ -14,7 +14,7 @@ if choice is None:
 folder, levels = choice
 
 try:
-    with revit.Transaction("HH Energy: Switch Levels"):
+    with revit.Transaction("HHIVE: Switch Levels"):
         hh_energy_setup.store_choices(doc, folder, levels)
         plans = hh_energy.ensure_zone_plans(doc, levels)
 except Exception as error:
@@ -37,6 +37,6 @@ if notes:
     msg.info("The zone plans are open", "A couple of things to check:",
              details="\n\n".join(notes))
 try:
-    forms.toast("{} zone plan(s) open. Save folder: {}".format(len(plans), folder), title="HH Energy")
+    forms.toast("{} zone plan(s) open. Save folder: {}".format(len(plans), folder), title="HHIVE")
 except Exception:
     pass

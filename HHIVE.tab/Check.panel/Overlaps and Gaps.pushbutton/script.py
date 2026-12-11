@@ -25,7 +25,7 @@ issues, unchecked, unreadable = overlaps.check(zones)
 name_problems = zones_lib.name_problems(zones)
 
 try:
-    with revit.Transaction("HH Energy: Overlaps and Gaps"):
+    with revit.Transaction("HHIVE: Overlaps and Gaps"):
         cleared = overlaps.clear_markers(doc, hh_energy.all_zone_plans(doc))
         overlaps.draw_markers(doc, issues, zones)
 except Exception as error:
@@ -75,7 +75,7 @@ if not any(revit.active_view.Id == view.Id for view in views):
     revit.uidoc.ActiveView = issues[0].first["view"] if issues else views[0]
 
 output = script.get_output()
-output.set_title("HH Energy: Overlaps and Gaps")
+output.set_title("HHIVE: Overlaps and Gaps")
 output.print_md("# Zone overlaps and gaps")
 counts = dict((kind, sum(1 for i in issues if i.kind == kind)) for kind in LABELS)
 output.print_md(

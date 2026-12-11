@@ -27,7 +27,7 @@ if not zones:
 problems = zones_lib.name_problems(zones)
 if problems:
     output = script.get_output()
-    output.set_title("HH Energy: Zone names")
+    output.set_title("HHIVE: Zone names")
     output.print_md("# Fix these zone names before exporting")
     zones_lib.print_name_problems(output, problems)
     msg.warning("Fix the zone names first",
@@ -47,7 +47,7 @@ except Exception as error:
 # status and notes instead.
 if detail:
     output = script.get_output()
-    output.set_title("HH Energy: Export")
+    output.set_title("HHIVE: Export")
     output.print_md("# Export")
     if result.path:
         output.print_md("Saved to `{}`".format(result.path))

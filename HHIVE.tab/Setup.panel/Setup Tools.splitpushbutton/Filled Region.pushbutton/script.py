@@ -6,7 +6,7 @@ import hh_energy_message as msg
 doc = revit.doc
 view = revit.active_view
 try:
-    with revit.Transaction("HH Energy: Filled Region"):
+    with revit.Transaction("HHIVE: Filled Region"):
         hh_energy.ensure_filled_region_type(doc)
         count = 0
         if not view.IsTemplate and view.ViewType != DB.ViewType.ThreeD:

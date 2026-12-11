@@ -5,17 +5,17 @@ import hh_energy_message as msg
 import hh_energy_setup
 
 doc = revit.doc
-choice = hh_energy_setup.choose(doc, "HH Energy setup", "Set up")
+choice = hh_energy_setup.choose(doc, "HHIVE setup", "Set up")
 if choice is None:
     script.exit()
 folder, levels = choice
 
 try:
-    with revit.Transaction("HH Energy: Setup All"):
+    with revit.Transaction("HHIVE: Setup All"):
         hh_energy_setup.store_choices(doc, folder, levels)
         made = hh_energy.setup_all(doc, levels)
 except Exception as error:
-    msg.error("HH Energy setup didn't finish", "Nothing was changed.", details=error,
+    msg.error("HHIVE setup didn't finish", "Nothing was changed.", details=error,
               exit=True)
 
 notes = []
@@ -31,7 +31,7 @@ body = ("The zone plans and the 3D view are open. Next, draw the zones as filled
 if notes:
     body += "\n\nOne thing to check: " + " ".join(notes)
 msg.success(
-    "HH Energy is set up",
+    "HHIVE is set up",
     body,
     details="Filled region type: {}\nView template: {}\n3D views: {}\nZone plans: {}\n"
             "Save folder: {}".format(

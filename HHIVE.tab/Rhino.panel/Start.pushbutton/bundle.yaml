@@ -1,4 +1,4 @@
 title: Start
-tooltip: Starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one.
+tooltip: Starts Rhino.Inside and opens the HHIVE Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one.
 author: Hart Howerton
 context: zero-doc

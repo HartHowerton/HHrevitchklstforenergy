@@ -13,7 +13,7 @@ if reset and not msg.confirm(
     script.exit()
 
 try:
-    with revit.Transaction("HH Energy: 3D View"):
+    with revit.Transaction("HHIVE: 3D View"):
         views = hh_energy.ensure_3d_views(doc, reset=reset)
 except Exception as error:
     msg.error("The 3D view couldn't be set up", "Nothing was changed.", details=error,

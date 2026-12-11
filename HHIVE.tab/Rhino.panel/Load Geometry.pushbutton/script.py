@@ -20,7 +20,7 @@ if gh is None or not hh_energy_gh.rhino_running():
 
 found = hh_energy_gh.find_components(gh, READER_NICKNAME)
 if not found:
-    msg.warning("The HH Energy definition isn't open",
+    msg.warning("The HHIVE definition isn't open",
                 "No Grasshopper component is nicknamed {}. Click Start to open the definition, "
                 "or paste CFG_SelectionSets.py into a Python 3 component with that "
                 "nickname.".format(READER_NICKNAME), exit=True)
@@ -39,6 +39,6 @@ message = "Grasshopper has {} aperture(s) and {} shade(s).".format(
     len(hh_energy_gh.output_values(component, "apertures")),
     len(hh_energy_gh.output_values(component, "shades")))
 try:
-    forms.toast(message, title="HH Energy")
+    forms.toast(message, title="HHIVE")
 except Exception:
     msg.success("Geometry loaded", message)

@@ -1,4 +1,4 @@
 title: Zone Heights
-tooltip: Set how high each zone extrudes (level top, To Roof or a custom height) and whether it gets an attic, then update Grasshopper. Reads the filled regions in the HH_ENERGY - <level> zone plans and saves the zone constraints file that MASS_ExtrudeReader reads. Needs Rhino.Inside running with the HH Energy definition open. Shift-click for a detailed report.
+tooltip: Set how high each zone extrudes (level top, To Roof or a custom height) and whether it gets an attic, then update Grasshopper. Reads the filled regions in the HH_ENERGY - <level> zone plans and saves the zone constraints file that MASS_ExtrudeReader reads. Needs Rhino.Inside running with the HHIVE definition open. Shift-click for a detailed report.
 author: Hart Howerton
 context: doc-project

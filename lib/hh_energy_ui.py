@@ -1,4 +1,4 @@
-"""Shared bits for the HH Energy WPF dialogs."""
+"""Shared bits for the HHIVE WPF dialogs."""
 import clr
 clr.AddReference("PresentationCore")
 clr.AddReference("PresentationFramework")

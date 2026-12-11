@@ -1,4 +1,4 @@
-"""Reminds you to sync (or save) first, then starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
+"""Reminds you to sync (or save) first, then starts Rhino.Inside and opens the HHIVE Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
 # The engine stays alive so the Idling handler below can finish the job
 # once Rhino.Inside, started by a posted command, is up.
 __persistentengine__ = True
@@ -29,7 +29,7 @@ def definition_path(ask):
     if ask or not path or not os.path.isfile(path):
         picked = forms.pick_file(
             file_ext="gh", init_dir=os.path.dirname(path) if path else None,
-            title="Pick the HH Energy Grasshopper definition")
+            title="Pick the HHIVE Grasshopper definition")
         if not picked:
             return None
         path = picked
@@ -58,7 +58,7 @@ def finish(path):
     if not shown:
         note += ". Click Rhino on the Rhino.Inside tab to see the Rhino window."
     try:
-        forms.toast(note, title="HH Energy")
+        forms.toast(note, title="HHIVE")
     except Exception:
         pass
 

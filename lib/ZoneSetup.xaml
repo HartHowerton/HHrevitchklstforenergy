@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="HH Energy - Zone Setup"
+        Title="HHIVE - Zone Setup"
         Width="620" MinWidth="480" MinHeight="420"
         SizeToContent="Height" WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False" ResizeMode="CanResize"
