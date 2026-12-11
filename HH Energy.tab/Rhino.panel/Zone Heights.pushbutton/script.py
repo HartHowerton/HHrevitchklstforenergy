@@ -18,6 +18,7 @@ from System.Windows.Media import Brushes
 from pyrevit import revit, forms, script
 import hh_energy
 import hh_energy_gh
+import hh_energy_message as msg
 import hh_energy_settings
 import hh_energy_ui
 import hh_energy_zones as zones_lib
@@ -363,21 +364,23 @@ detail = __shiftclick__  # noqa: F821 (set by pyRevit)
 
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))
 if not views:
-    forms.alert("No '{}<level>' zone plans in this model. Run Setup All first, then draw "
-                "the zones as filled regions.".format(hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
+    msg.info("No zone plans yet",
+             "This model has no '{}<level>' zone plans. Run Setup All first, then draw the "
+             "zones as filled regions.".format(hh_energy.ZONE_PLAN_PREFIX), exit=True)
 
 gh = hh_energy_gh.grasshopper()
 units = hh_energy_gh.rhino_units()
 if gh is None or units is None:
-    forms.alert("Rhino.Inside isn't running. Click Start on the HH Energy tab first.",
-                exitscript=True)
+    msg.info("Start Rhino first",
+             "Rhino.Inside isn't running. Click Start on the HH Energy tab first.", exit=True)
 conversion, unit = units
 
 readers = hh_energy_gh.find_components(gh, zones_lib.READER_NICKNAME)
 if not readers:
-    forms.alert("The HH Energy definition isn't open in Grasshopper (no component nicknamed "
-                "{}). Click Start on the HH Energy tab, or shift-click it to pick the "
-                "definition.".format(zones_lib.READER_NICKNAME), exitscript=True)
+    msg.warning("The HH Energy definition isn't open",
+                "No Grasshopper component is nicknamed {}. Click Start on the HH Energy tab, "
+                "or shift-click it to pick the definition.".format(zones_lib.READER_NICKNAME),
+                exit=True)
 gh_doc, reader = readers[0]
 
 # Resolved exactly as the reader does: the folder stored in the model, else
@@ -385,7 +388,7 @@ gh_doc, reader = readers[0]
 folder, base_name, path_error = zones_lib.resolve_project_folder(
     doc, hh_energy_settings.save_folder(doc))
 if path_error:
-    forms.alert(path_error, exitscript=True)
+    msg.warning("Check the save folder", path_error, exit=True)
 save_path = zones_lib.save_path(folder, base_name)
 
 # While the Grasshopper writer is still in the definition, use its faceting.
@@ -397,8 +400,9 @@ if writers:
 
 zones, warnings = zones_lib.collect_zones(doc, views, conversion, max_sag, max_seg)
 if not zones:
-    forms.alert("No zones found. Draw filled regions in the {} zone plans first.".format(
-        hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
+    msg.info("No zones yet",
+             "Draw the zones as filled regions in the {} zone plans first.".format(
+                 hh_energy.ZONE_PLAN_PREFIX), exit=True)
 
 # Names become the zones' identities in Grasshopper and the export, so
 # clashes are fixed before any heights are set.
@@ -408,8 +412,9 @@ if problems:
     output.set_title("HH Energy: Zone names")
     output.print_md("# Fix these zone names first")
     zones_lib.print_name_problems(output, problems)
-    forms.alert("{} zone name problem(s) need fixing before heights can be set. See the "
-                "report for which zones.".format(len(problems)), exitscript=True)
+    msg.warning("Fix the zone names first",
+                "{} zone name problem(s) need fixing before heights can be set. The report "
+                "lists which zones.".format(len(problems)), exit=True)
 
 elevations = zones_lib.level_elevations(doc, conversion)
 level_names = sorted(elevations, key=elevations.get)
@@ -431,8 +436,8 @@ if data is None:
 try:
     zones_lib.write_json(save_path, data)
 except Exception as error:
-    forms.alert("Could not save {}:\n\n{}\n\nNothing was changed in Grasshopper.".format(
-        save_path, error), exitscript=True)
+    msg.error("Couldn't save the zone heights", "Nothing was changed in Grasshopper.",
+              details="{}\n\n{}".format(save_path, error), exit=True)
 
 try:
     # On a model switch this already recomputes the reader with the heights
@@ -440,8 +445,9 @@ try:
     hh_energy_gh.follow_model(gh, doc, "Updating zone geometry...")
     hh_energy_gh.expire_and_solve(gh, gh_doc, [reader], "Updating zone geometry...")
 except Exception as error:
-    forms.alert("Saved the zone heights, but Grasshopper could not update:\n\n{}".format(error),
-                exitscript=True)
+    msg.error("Grasshopper didn't update",
+              "The zone heights were saved, but Grasshopper couldn't update.",
+              details=error, exit=True)
 
 summary = "Saved {} zones and updated Grasshopper.".format(len(data["heights"]))
 if warnings:
@@ -449,7 +455,7 @@ if warnings:
 try:
     forms.toast(summary, title="HH Energy")
 except Exception:
-    forms.alert(summary)
+    msg.success("Zone heights saved", summary)
 
 if detail:
     output = script.get_output()

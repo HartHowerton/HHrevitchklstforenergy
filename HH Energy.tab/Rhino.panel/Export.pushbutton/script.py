@@ -1,8 +1,9 @@
 """Exports the energy geometry: runs CFG_Export in the Grasshopper definition once, with the building silhouette taken from the zones, and writes <model>_geometry_export.json to the save folder. Needs Start first. Shift-click for the full export summary."""
-from pyrevit import revit, forms, script
+from pyrevit import revit, script
 import hh_energy
 import hh_energy_export
 import hh_energy_gh
+import hh_energy_message as msg
 import hh_energy_settings
 import hh_energy_zones as zones_lib
 
@@ -12,15 +13,16 @@ detail = __shiftclick__  # noqa: F821 (set by pyRevit)
 gh = hh_energy_gh.grasshopper()
 units = hh_energy_gh.rhino_units()
 if gh is None or units is None:
-    forms.alert("Rhino.Inside isn't running. Click Start on the HH Energy tab first.",
-                exitscript=True)
+    msg.info("Start Rhino first",
+             "Rhino.Inside isn't running. Click Start on the HH Energy tab first.", exit=True)
 conversion, unit = units
 
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))
 zones, warnings = zones_lib.collect_zones(doc, views, conversion)
 if not zones:
-    forms.alert("No zones found. Draw filled regions in the {} zone plans first.".format(
-        hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
+    msg.info("No zones yet",
+             "Draw the zones as filled regions in the {} zone plans first.".format(
+                 hh_energy.ZONE_PLAN_PREFIX), exit=True)
 
 problems = zones_lib.name_problems(zones)
 if problems:
@@ -28,8 +30,9 @@ if problems:
     output.set_title("HH Energy: Zone names")
     output.print_md("# Fix these zone names before exporting")
     zones_lib.print_name_problems(output, problems)
-    forms.alert("{} zone name problem(s) need fixing before exporting. See the report for "
-                "which zones.".format(len(problems)), exitscript=True)
+    msg.warning("Fix the zone names first",
+                "{} zone name problem(s) need fixing before exporting. The report lists "
+                "which zones.".format(len(problems)), exit=True)
 
 try:
     # The Rhino layers CFG_Export reads must be this model's: rebuild them
@@ -37,7 +40,7 @@ try:
     hh_energy_gh.follow_model(gh, doc)
     result = hh_energy_export.run(gh, zones)
 except Exception as error:
-    forms.alert("Export didn't run:\n\n{}".format(error), exitscript=True)
+    msg.error("The export didn't run", details=error, exit=True)
 
 # No popup after the export: CFG_Export's status is what it printed, and
 # reading success from it proved unreliable. Shift-click prints the raw

@@ -1,4 +1,4 @@
-"""Starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
+"""Reminds you to sync (or save) first, then starts Rhino.Inside and opens the HH Energy Grasshopper definition with its editor hidden, then enables the buttons that need it (Load Geometry, Zone Heights, Export). Asks for the definition the first time and remembers it for you; shift-click to pick a different one."""
 # The engine stays alive so the Idling handler below can finish the job
 # once Rhino.Inside, started by a posted command, is up.
 __persistentengine__ = True
@@ -12,6 +12,7 @@ from Autodesk.Revit.UI.Events import IdlingEventArgs
 
 from pyrevit import forms, script
 import hh_energy_gh
+import hh_energy_message as msg
 import hh_energy_ribbon
 
 PATH_OPTION = "definition_path"
@@ -42,8 +43,10 @@ def finish(path):
     try:
         hh_energy_gh.open_definition(path)
     except Exception as error:
-        forms.alert("Rhino.Inside is running, but the definition didn't open:\n\n{}\n\n{}".format(
-            path, error))
+        msg.error("The Grasshopper definition didn't open",
+                      "Rhino.Inside is running, but {} couldn't be opened. Shift-click Start to "
+                      "pick the definition again.".format(os.path.basename(path)),
+                      details="{}\n\n{}".format(path, error))
         return
     hh_energy_ribbon.set_rhino_buttons_enabled(uiapp, True)
     # Rhino.Inside starts with the Rhino window hidden.
@@ -51,11 +54,11 @@ def finish(path):
         shown = hh_energy_gh.show_rhino_window()
     except Exception:
         shown = False
-    message = "Rhino.Inside is ready with {}".format(os.path.basename(path))
+    note = "Rhino.Inside is ready with {}".format(os.path.basename(path))
     if not shown:
-        message += ". Click Rhino on the Rhino.Inside tab to see the Rhino window."
+        note += ". Click Rhino on the Rhino.Inside tab to see the Rhino window."
     try:
-        forms.toast(message, title="HH Energy")
+        forms.toast(note, title="HH Energy")
     except Exception:
         pass
 
@@ -76,6 +79,30 @@ def wait_then_finish(path):
     uiapp.Idling += holder["handler"]
 
 
+def sync_reminder():
+    """Before Rhino.Inside starts, ask the user to sync (or save) any changes:
+    starting it loads a lot into Revit, and if Revit closes during that the
+    work since the last sync is lost. Skipped when there's nothing to lose.
+    True to go ahead."""
+    uidoc = uiapp.ActiveUIDocument
+    doc = uidoc.Document if uidoc is not None else None
+    if doc is None or not doc.IsModified:
+        return True
+    if doc.IsWorkshared:
+        heading = "Sync with Central before starting Rhino"
+        body = ("Starting Rhino.Inside loads a lot into Revit, and if Revit closes while it "
+                "does, any changes since your last sync are lost. Sync with Central first, "
+                "then click Start again.")
+    else:
+        heading = "Save your model before starting Rhino"
+        body = ("Starting Rhino.Inside loads a lot into Revit, and if Revit closes while it "
+                "does, any unsaved changes are lost. Save first, then click Start again.")
+    return msg.confirm(heading, body, ok="Start anyway", cancel="Not yet")
+
+
+if not hh_energy_gh.rhino_running() and not sync_reminder():
+    script.exit()
+
 path = definition_path(ask=__shiftclick__)  # noqa: F821 (set by pyRevit)
 if path is None:
     script.exit()
@@ -89,6 +116,7 @@ else:
         # waits for Rhino.Inside to come up and opens the definition.
         uiapp.PostCommand(command)
     else:
-        forms.alert("Couldn't find Rhino.Inside's Start button. Click Start on the Rhino.Inside "
-                    "tab yourself; the definition will open once it's running.")
+        msg.info("Start Rhino.Inside from its own tab",
+                     "Couldn't find Rhino.Inside's Start button. Click Start on the Rhino.Inside "
+                     "tab yourself; the definition will open once it's running.")
     wait_then_finish(path)

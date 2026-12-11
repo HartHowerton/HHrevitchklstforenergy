@@ -174,7 +174,7 @@ def input_value(component, name):
     return None
 
 
-# ── Which Revit model the definition works on ─────────────────────
+# ---- Which Revit model the definition works on ----
 # The definition's Revit document comes from CFG_Document, not Rhino.Inside's
 # Active Document: every button tells it which model was clicked, so with
 # several models open the scripts read the same model the button did. Its
