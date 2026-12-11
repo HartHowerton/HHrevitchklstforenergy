@@ -372,13 +372,13 @@ gh = hh_energy_gh.grasshopper()
 units = hh_energy_gh.rhino_units()
 if gh is None or units is None:
     msg.info("Start Rhino first",
-             "Rhino.Inside isn't running. Click Start on the HH Energy tab first.", exit=True)
+             "Rhino.Inside isn't running. Click Start on the HHIVE tab first.", exit=True)
 conversion, unit = units
 
 readers = hh_energy_gh.find_components(gh, zones_lib.READER_NICKNAME)
 if not readers:
     msg.warning("The HH Energy definition isn't open",
-                "No Grasshopper component is nicknamed {}. Click Start on the HH Energy tab, "
+                "No Grasshopper component is nicknamed {}. Click Start on the HHIVE tab, "
                 "or shift-click it to pick the definition.".format(zones_lib.READER_NICKNAME),
                 exit=True)
 gh_doc, reader = readers[0]

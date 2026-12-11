@@ -14,7 +14,7 @@ gh = hh_energy_gh.grasshopper()
 units = hh_energy_gh.rhino_units()
 if gh is None or units is None:
     msg.info("Start Rhino first",
-             "Rhino.Inside isn't running. Click Start on the HH Energy tab first.", exit=True)
+             "Rhino.Inside isn't running. Click Start on the HHIVE tab first.", exit=True)
 conversion, unit = units
 
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))

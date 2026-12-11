@@ -1,6 +1,6 @@
 # HH Energy (pyRevit extension)
 
-Adds an **HH Energy** tab to Revit that prepares a model for HH Energy geometry processing. **Website** (far left) opens the HH Energy modeling site. The other panels follow the workflow, left to right: **Setup** the model, draw zones and **Check** them, pick the **Apertures and Shades** in the HH Energy view (all Revit work: Add Aperture, Add Shade, Remove, Picked Only), then the final processing in **Rhino** (Start, Load Geometry, Zone Heights, Export).
+Adds an **HHIVE** tab to Revit that prepares a model for HH Energy geometry processing. **Website** (far left) opens the HH Energy modeling site. The other panels follow the workflow, left to right: **Setup** the model, draw zones and **Check** them, pick the **Apertures and Shades** in the HH Energy view (all Revit work: Add Aperture, Add Shade, Remove, Picked Only), then the final processing in **Rhino** (Start, Load Geometry, Zone Heights, Export).
 
 | Button | What it does |
 |---|---|

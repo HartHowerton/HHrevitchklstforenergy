@@ -16,7 +16,7 @@ if missing:
 gh = hh_energy_gh.grasshopper()
 if gh is None or not hh_energy_gh.rhino_running():
     msg.info("Start Rhino first",
-             "Rhino.Inside isn't running. Click Start on the HH Energy tab first.", exit=True)
+             "Rhino.Inside isn't running. Click Start on the HHIVE tab first.", exit=True)
 
 found = hh_energy_gh.find_components(gh, READER_NICKNAME)
 if not found:
