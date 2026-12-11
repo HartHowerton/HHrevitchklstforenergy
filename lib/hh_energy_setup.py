@@ -167,7 +167,7 @@ class ZoneSetupDialog(forms.WPFWindow):
 
     def on_browse(self, sender, args):
         dialog = WinForms.FolderBrowserDialog()
-        dialog.Description = "Folder for the HH Energy zone files"
+        dialog.Description = "Folder for the HHIVE zone files"
         current = self.folder_box.Text.strip().strip('"')
         if os.path.isdir(current):
             dialog.SelectedPath = current

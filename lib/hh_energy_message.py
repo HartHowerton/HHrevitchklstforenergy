@@ -1,7 +1,7 @@
-"""Friendly HH Energy message boxes.
+"""Friendly HHIVE message boxes.
 
 pyRevit's forms.alert is a Revit TaskDialog with a yellow warning icon, even
-when the news is good ("HH Energy is set up"), which worried users. These
+when the news is good ("HHIVE is set up"), which worried users. These
 show a small dialog in the plugin's own style instead, with a badge that says
 what kind of message it is:
 
@@ -78,7 +78,7 @@ def _collapsed():
 
 
 def show(heading, body="", kind="info", ok="OK", cancel=None, details=None,
-         title="HH Energy", exit=False):
+         title="HHIVE", exit=False):
     """Show one message; see the module docstring. Falls back to pyRevit's
     plain alert if the dialog can't be built, so a message is never lost."""
     details = u"{}".format(details) if details is not None else None

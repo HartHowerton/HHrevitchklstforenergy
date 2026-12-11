@@ -4,7 +4,7 @@ import clr
 clr.AddReference("RevitAPIUI")
 from Autodesk.Revit.UI import RevitCommandId
 
-TAB = "HH Energy"
+TAB = "HHIVE"  # the ribbon tab's title: the HHIVE.tab folder name
 # Button titles (bundle.yaml) that only work with Rhino.Inside running.
 NEEDS_RHINO = ["Load Geometry", "Zone Heights", "Export"]
 RHINO_INSIDE_TAB = "Rhino.Inside"

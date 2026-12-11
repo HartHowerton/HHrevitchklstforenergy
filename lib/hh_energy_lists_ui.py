@@ -19,7 +19,7 @@ def edit(target, single=False):
     action = {hh_energy.APERTURE_SET: "Add Aperture", hh_energy.SHADE_SET: "Add Shade",
               None: "Remove"}[target]
     try:
-        with revit.Transaction("HH Energy: " + action):
+        with revit.Transaction("HHIVE: " + action):
             changed = hh_energy.change_lists(doc, ids, target)
     except Exception as error:
         msg.error("{} didn't run".format(action), "Nothing was changed.", details=error,
@@ -33,7 +33,7 @@ def edit(target, single=False):
         message = "{} added to {} ({}).".format(changed, target, used) if changed \
             else "All of it is already in {}.".format(target)
     try:
-        forms.toast(message, title="HH Energy")
+        forms.toast(message, title="HHIVE")
     except Exception:
         msg.success(action, message)
 
@@ -49,7 +49,7 @@ def toggle_picked_only():
     if revit.active_view.Id != view.Id:
         revit.uidoc.ActiveView = view
     try:
-        with revit.Transaction("HH Energy: Picked Only"):
+        with revit.Transaction("HHIVE: Picked Only"):
             if view.IsTemporaryHideIsolateActive():
                 hh_energy.show_building(view)
                 shown = True

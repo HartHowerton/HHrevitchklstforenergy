@@ -20,7 +20,7 @@ POLL_SECONDS = 0.25
 class BusyWindow(object):
     """Use as a context manager around the blocking call:
 
-        with BusyWindow("HH Energy", "Updating zones...", progress):
+        with BusyWindow("HHIVE", "Updating zones...", progress):
             gh_doc.NewSolution(False)
 
     progress, if given, returns (done, total) or (done, total, label) and is
