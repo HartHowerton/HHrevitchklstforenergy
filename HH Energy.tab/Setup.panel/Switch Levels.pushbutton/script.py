@@ -1,6 +1,7 @@
 """Switch Levels: changes which levels the project's zones are on without running Setup All again. Asks for the save folder and the levels that get zones, creates an HH_ENERGY - <level> floor plan for each of those levels that doesn't have one yet, then opens them all. Existing plans are kept and their parameters reset. The folder and levels are saved in the model for the other buttons and Grasshopper."""
 from pyrevit import revit, forms, script
 import hh_energy
+import hh_energy_message as msg
 import hh_energy_settings
 import hh_energy_setup
 
@@ -17,7 +18,7 @@ try:
         hh_energy_setup.store_choices(doc, folder, levels)
         plans = hh_energy.ensure_zone_plans(doc, levels)
 except Exception as error:
-    forms.alert("HH Energy Switch Levels failed, nothing was changed.\n\n{}".format(error), exitscript=True)
+    msg.error("Switch Levels didn't run", "Nothing was changed.", details=error, exit=True)
 
 # Open every plan as a tab, ending on the lowest level.
 for plan in reversed(plans):
@@ -33,7 +34,8 @@ if stuck:
                  "most likely because their view template sets the HH view parameters:\n\n"
                  + "\n".join(stuck))
 if notes:
-    forms.alert("\n\n".join(notes))
+    msg.info("The zone plans are open", "A couple of things to check:",
+             details="\n\n".join(notes))
 try:
     forms.toast("{} zone plan(s) open. Save folder: {}".format(len(plans), folder), title="HH Energy")
 except Exception:

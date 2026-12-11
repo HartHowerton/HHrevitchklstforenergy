@@ -3,6 +3,7 @@ apertures and shades lists shown in the HH Energy 3D view."""
 from pyrevit import revit, forms
 
 import hh_energy
+import hh_energy_message as msg
 
 
 def edit(target, single=False):
@@ -13,16 +14,16 @@ def edit(target, single=False):
     picked = list(revit.uidoc.Selection.GetElementIds())
     ids = hh_energy.expand_selection(doc, picked, whole_walls=not single)
     if not ids:
-        forms.alert("Select the elements first. Elements inside linked models can't be "
-                    "picked one by one.", exitscript=True)
+        msg.info("Select the elements first",
+                 "Elements inside linked models can't be picked one by one.", exit=True)
     action = {hh_energy.APERTURE_SET: "Add Aperture", hh_energy.SHADE_SET: "Add Shade",
               None: "Remove"}[target]
     try:
         with revit.Transaction("HH Energy: " + action):
             changed = hh_energy.change_lists(doc, ids, target)
     except Exception as error:
-        forms.alert("{} failed, nothing was changed.\n\n{}".format(action, error),
-                    exitscript=True)
+        msg.error("{} didn't run".format(action), "Nothing was changed.", details=error,
+                  exit=True)
     revit.uidoc.RefreshActiveView()
     used = hh_energy.category_summary(doc, ids)
     if target is None:
@@ -34,7 +35,7 @@ def edit(target, single=False):
     try:
         forms.toast(message, title="HH Energy")
     except Exception:
-        forms.alert(message)
+        msg.success(action, message)
 
 
 def toggle_picked_only():
@@ -43,8 +44,8 @@ def toggle_picked_only():
     doc = revit.doc
     view = hh_energy.find_3d_view(doc, hh_energy.VIEW_NAME)
     if view is None:
-        forms.alert("There is no {} view yet. Run Setup All first.".format(
-            hh_energy.VIEW_NAME), exitscript=True)
+        msg.info("Run Setup All first",
+                 "There is no {} view yet.".format(hh_energy.VIEW_NAME), exit=True)
     if revit.active_view.Id != view.Id:
         revit.uidoc.ActiveView = view
     try:
@@ -55,7 +56,8 @@ def toggle_picked_only():
             else:
                 shown = hh_energy.isolate_lists(doc, view)
     except Exception as error:
-        forms.alert("Couldn't switch the view.\n\n{}".format(error), exitscript=True)
+        msg.error("Couldn't switch the view", details=error, exit=True)
     revit.uidoc.RefreshActiveView()
     if not shown:
-        forms.alert("Both lists are empty. Select elements and use Add Aperture or Add Shade.")
+        msg.info("Both lists are empty",
+                 "Select elements and use Add Aperture or Add Shade.")

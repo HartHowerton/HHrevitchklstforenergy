@@ -1,6 +1,7 @@
 """Checks the zones in the HH_ENERGY - <level> zone plans for overlaps (including a zone drawn inside another) and gaps (edges running parallel less than 1 ft apart), level by level. Circles each one in the zone plan, red for an overlap and orange for a gap, and lists them with how to fix them. Click an id in the report to zoom to it. Running it again replaces the old markers."""
-from pyrevit import revit, DB, forms, script
+from pyrevit import revit, DB, script
 import hh_energy
+import hh_energy_message as msg
 import hh_energy_overlaps as overlaps
 import hh_energy_settings
 import hh_energy_zones as zones_lib
@@ -8,14 +9,17 @@ import hh_energy_zones as zones_lib
 doc = revit.doc
 views = hh_energy.zone_plans(doc, hh_energy_settings.zone_levels(doc))
 if not views:
-    forms.alert("No '{}<level>' zone plans in this model. Run Setup All first.".format(
-        hh_energy.ZONE_PLAN_PREFIX), exitscript=True)
+    msg.info("No zone plans yet",
+             "This model has no '{}<level>' zone plans. Run Setup All first.".format(
+                 hh_energy.ZONE_PLAN_PREFIX), exit=True)
 
 # Feet throughout (conversion 1): names come out exactly as Zone Heights
 # and Grasshopper name the zones.
 zones, warnings = zones_lib.collect_zones(doc, views, 1.0)
 if not zones:
-    forms.alert("No filled regions in the {} zone plan(s).".format(len(views)), exitscript=True)
+    msg.info("No zones to check",
+             "There are no filled regions in the {} zone plan(s) yet.".format(len(views)),
+             exit=True)
 
 issues, unchecked, unreadable = overlaps.check(zones)
 name_problems = zones_lib.name_problems(zones)
@@ -25,12 +29,13 @@ try:
         cleared = overlaps.clear_markers(doc, hh_energy.all_zone_plans(doc))
         overlaps.draw_markers(doc, issues, zones)
 except Exception as error:
-    forms.alert("Could not draw the markers, nothing was changed.\n\n{}".format(error), exitscript=True)
+    msg.error("Couldn't draw the markers", "Nothing was changed.", details=error, exit=True)
 
 levels = sorted(set(zone["level"] for zone in zones))
 if not issues and not unchecked and not unreadable and not name_problems:
-    forms.alert("No overlaps, gaps or name clashes among {} zones on {} level(s).{}".format(
-        len(zones), len(levels), " Old markers were removed." if cleared else ""))
+    msg.success("All clear",
+                "No overlaps, gaps or name clashes among {} zones on {} level(s).{}".format(
+                    len(zones), len(levels), " Old markers were removed." if cleared else ""))
     script.exit()
 
 units = doc.GetUnits()
